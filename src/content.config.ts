@@ -1,13 +1,19 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, type ImageFunction } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parseVideo } from './lib/video';
 
 // image() lets any non-path string through (e.g. "javascript:..."), so reject other schemes before it sees the value
-const art = (image: () => z.ZodType) =>
-  z.string()
-    .refine(v => !/^[a-z][a-z0-9+.-]*:/i.test(v) || /^https?:/i.test(v), 'must be a local image path or an http(s) URL')
-    .pipe(z.union([image(), z.url({ protocol: /^https?$/ })]));
+const art = (image: ImageFunction) =>
+  z.preprocess(
+    (v, ctx) => {
+      if (typeof v === 'string' && /^[a-z][a-z0-9+.-]*:/i.test(v) && !/^https?:/i.test(v)) {
+        ctx.issues.push({ code: 'custom', message: 'must be a local image path or an http(s) URL', input: v });
+      }
+      return v;
+    },
+    z.union([image(), z.url({ protocol: /^https?$/ })]),
+  );
 
 const shared = {
   title: z.string().min(1),
