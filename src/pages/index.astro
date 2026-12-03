@@ -49,4 +49,11 @@ const items = await Promise.all(trail.map(async p => ({
       <i id="dot"></i>
     </div>
   </main>
+  <script>
+    import { startSketchWorld } from '../scripts/sketch-world';
+    const l = document.getElementById('trail');
+    if (l) {
+      try { startSketchWorld(l as HTMLOListElement); } catch (e) { document.documentElement.classList.remove('has-3d'); console.error(e); }
+    }
+  </script>
 </Base>
