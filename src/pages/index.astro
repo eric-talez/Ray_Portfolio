@@ -1,7 +1,52 @@
 ---
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import { allPieces } from '../lib/content';
+import { pickTrail } from '../lib/collections';
+import { withBase } from '../lib/paths';
+
+const pieces = await allPieces();
+const trail = pickTrail(pieces.map(p => ({ data: p }))).map(w => w.data);
+const typeOf = { videos: 'video', drawings: 'drawing', writing: 'writing' } as const;
+const items = await Promise.all(trail.map(async p => ({
+  ...p,
+  type: typeOf[p.section],
+  dataImage: p.image === null ? '' : typeof p.image === 'string' ? p.image : (await getImage({ src: p.image, width: 1024, format: 'webp' })).src,
+})));
 ---
 
-<Base title="Ray">
-  <main><h1>Ray</h1></main>
+<Base title="Ray — things I drew, moved & wrote" bodyClass="home">
+  <main>
+    <div class="intro" id="intro">
+      <h1>Things I drew,<br><span>moved</span> &amp; wrote.</h1>
+      <p>a sketchbook you can walk through</p>
+    </div>
+
+    {items.length > 0 && (
+      <ol id="trail" class="trail">
+        {items.map(p => (
+          <li>
+            <a class="paper-card tape" href={p.href} data-title={p.title} data-meta={p.meta} data-type={p.type} data-image={p.dataImage}>
+              {p.image && <Art src={p.image} alt="" width={240} />}
+              <span class="entry-title">{p.title}</span>
+              <span class="entry-date">{p.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    )}
+
+    <p class="trail-end" id="trail-end">
+      that's the highlights — see everything:
+      <a href={withBase('/videos/')}>videos</a> · <a href={withBase('/drawings/')}>drawings</a> · <a href={withBase('/writing/')}>writing</a>
+    </p>
+
+    <div class="label" id="label"><b></b><span></span></div>
+    <p class="hint">scroll ↓ to wander · hover a page · click to open</p>
+    <div class="progress" aria-hidden="true">
+      <svg viewBox="0 0 14 300" preserveAspectRatio="none"><path d="M7 2 C 4 60, 10 120, 7 180 S 5 260, 7 298" stroke="#2a2622" fill="none" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"></path></svg>
+      <i id="dot"></i>
+    </div>
+  </main>
 </Base>

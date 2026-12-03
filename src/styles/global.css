@@ -115,3 +115,43 @@ a:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; border-rad
 .prose-body ul, .prose-body ol { padding-left: 1.4em; }
 .prose-body blockquote { border-left: 4px solid var(--red); padding-left: 1em; color: var(--muted); }
 .prose .prev-next { font-family: var(--hand); }
+
+/* home: no-JS flow first, then the 3D overlays */
+.intro { text-align: center; padding: 40px 0 24px; }
+.intro h1 { font-size: clamp(58px, 9vw, 146px); line-height: 0.92; }
+.intro h1 span { color: var(--red); }
+.intro p { font-size: 30px; margin-top: 16px; }
+.trail { list-style: none; margin: 0 auto; padding: 24px 0; display: grid; gap: 40px; width: min(520px, 100%); }
+.trail a { display: block; }
+.trail li:nth-child(even) a { rotate: 1deg; }
+.trail img { display: block; width: 100%; height: auto; border: 1px solid #d9d0c0; margin-bottom: 12px; }
+.trail-end { text-align: center; font-size: 30px; padding: 24px 0 8px; }
+.trail-end a { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+.label, .hint, .progress { display: none; }
+
+html.has-3d .site-header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; pointer-events: none; }
+html.has-3d .site-header a { pointer-events: auto; }
+html.has-3d .site-footer { display: none; }
+html.has-3d main { padding: 0; }
+html.has-3d .trail:not(:focus-within) {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+html.has-3d .trail:focus-within { position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 7; }
+html.has-3d .intro { position: fixed; left: 50%; top: 50%; translate: -50% -46%; z-index: 4; pointer-events: none; padding: 0; }
+html.has-3d .label {
+  display: block; position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0;
+  transition: opacity 0.2s; white-space: nowrap; line-height: 1;
+}
+.label b { display: block; font-size: 34px; font-weight: 600; }
+.label span { font-size: 22px; color: var(--muted); }
+html.has-3d .hint { display: block; position: fixed; bottom: 18px; right: 64px; font-size: 24px; z-index: 5; white-space: nowrap; }
+html.has-3d .progress { display: block; position: fixed; right: 30px; top: 50%; translate: 0 -50%; height: 42vh; width: 14px; z-index: 5; }
+.progress svg { width: 100%; height: 100%; overflow: visible; }
+.progress i { position: absolute; left: 1px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--red); translate: 0 -50%; }
+html.has-3d .trail-end {
+  position: fixed; left: 50%; bottom: 14vh; translate: -50% 0; z-index: 5; width: max-content; max-width: 92vw;
+  opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+}
+html.has-3d .trail-end.show { opacity: 1; visibility: visible; }
+@media (max-width: 760px) { .hint { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { .label, .trail-end { transition: none; } }
