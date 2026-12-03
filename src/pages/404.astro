@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/paths';
+---
+
+<Base title="Not found · Ray">
+  <main>
+    <h1>This page wandered off.</h1>
+    <p><a href={withBase('/')}>Back to the sketchbook</a></p>
+  </main>
+</Base>
