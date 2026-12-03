@@ -3,7 +3,7 @@ import {
   Line, LineDashedMaterial, Mesh, MeshBasicMaterial, OctahedronGeometry, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, TorusGeometry,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { CAMERA_START_Z, GAP, cameraZ, pagePosition, scrollForIndex, scrollHeightVh } from './sketch/layout';
+import { CAMERA_START_Z, GAP, cameraFov, cameraPan, cameraZ, pagePosition, scrollForIndex, scrollHeightVh } from './sketch/layout';
 import { boil, boilable, sketchy } from './sketch/lines';
 import { pageTexture, type TrailItem } from './sketch/page-card';
 
@@ -67,7 +67,7 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
   // interaction
   const intro = document.getElementById('intro')!, label = document.getElementById('label')!, dot = document.getElementById('dot')!;
   const end = document.getElementById('trail-end')!, title = label.querySelector('b')!, meta = label.querySelector('span')!;
-  let prog = 0, mx = 0, my = 0, hovered = -1, focused = -1, labelW = 0;
+  let prog = 0, mx = 0, my = 0, px = 0, py = 0, hovered = -1, focused = -1, labelW = 0; // px/py: eased parallax
   const ndc = new Vector2(9, 9), ray = new Raycaster(), v = new Vector3();
   const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
   const onScroll = () => {
@@ -77,7 +77,8 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
     end.classList.toggle('show', prog > 0.97);
   };
   const resize = () => {
-    renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); onScroll();
+    renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.fov = cameraFov(camera.aspect);
+    camera.updateProjectionMatrix(); onScroll();
   };
 
   canvas.setAttribute('aria-hidden', 'true');
@@ -104,11 +105,13 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
     const tz = cameraZ(prog, count);
     camera.position.z = still ? tz : camera.position.z + (tz - camera.position.z) * 0.08;
     if (!still) {
-      camera.position.x += (mx * 1.3 - camera.position.x) * 0.05;
-      camera.position.y += (-my * 0.8 - camera.position.y) * 0.05;
+      px += (mx * 1.3 - px) * 0.05;
+      py += (-my * 0.8 - py) * 0.05;
       for (const m of doodles) { m.rotation.x += m.userData.sx; m.rotation.y += m.userData.sy; m.position.y = m.userData.y0 + Math.sin(t * 0.0007 + m.userData.bob) * 0.3; }
     }
-    camera.lookAt(camera.position.x * 0.4, camera.position.y * 0.4, camera.position.z - 10);
+    const pan = cameraPan(camera.position.z, count, camera.aspect);
+    camera.position.x = pan + px; camera.position.y = py;
+    camera.lookAt(pan + px * 0.4, py * 0.4, camera.position.z - 10);
 
     let h = focused;
     if (h < 0 && coarse) {
@@ -133,7 +136,7 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
     });
     if (hovered >= 0) {
       v.set(-2.1, 2.1, 0).applyMatrix4(cards[hovered].matrixWorld).project(camera);
-      // clamped so the label stays on screen; on narrow phones the pages sit mostly outside the view
+      // clamped so the label stays on screen; a long title over a page near the edge would run off it
       const lx = Math.max(8, Math.min((v.x + 1) / 2 * innerWidth, innerWidth - labelW - 8));
       label.style.transform = `translate(${lx}px,${(1 - v.y) / 2 * innerHeight - 60}px) rotate(-3deg)`;
     }
