@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPublished } from '../../lib/content';
+import { formatDate } from '../../lib/collections';
+import { withBase } from '../../lib/paths';
+const posts = await getPublished('writing');
+---
+<Base title="Writing — Ray">
+  <main>
+    <h1 class="page-title">writing</h1>
+    {posts.length === 0 ? <p class="empty">Nothing here yet.</p> : (
+      <ul class="notebook">
+        {posts.map(p => (
+          <li>
+            <a href={withBase(`/writing/${p.id}/`)}>
+              <span class="entry-title">{p.data.title}</span>
+              <span class="entry-date">{formatDate(p.data.date)}</span>
+              <span class="entry-summary">{p.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </main>
+</Base>
