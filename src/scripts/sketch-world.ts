@@ -9,7 +9,7 @@ import { pageTexture, type TrailItem } from './sketch/page-card';
 
 export function startSketchWorld(list: HTMLOListElement): boolean {
   const canvas = document.createElement('canvas');
-  if (!(canvas.getContext('webgl2') || canvas.getContext('webgl'))) return false;
+  if (!(canvas.getContext('webgl2'))) return false;
 
   const coarse = matchMedia('(pointer: coarse)').matches;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,7 +90,13 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
   addEventListener('scroll', onScroll);
   addEventListener('resize', resize); resize();
   if (!coarse) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; ndc.set(mx, -my); });
-  canvas.addEventListener('click', () => { if (hovered >= 0) location.href = items[hovered].href; });
+  addEventListener('wheel', () => { focused = -1; }, { passive: true });
+  addEventListener('pointerdown', () => { focused = -1; });
+  canvas.addEventListener('click', e => {
+    if (hovered < 0) return;
+    if (e.ctrlKey || e.metaKey) open(items[hovered].href, '_blank', 'noopener'); else location.href = items[hovered].href;
+  });
+  canvas.addEventListener('auxclick', e => { if (e.button === 1 && hovered >= 0) open(items[hovered].href, '_blank', 'noopener'); });
   links.forEach((a, i) => {
     // the clipped link's outline can't be seen, so its page's label is the focus indicator
     a.addEventListener('focus', () => { focused = i; scrollTo({ top: scrollForIndex(i, count, maxScroll()) }); });
@@ -118,7 +124,7 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
       // the page whose viewing spot (10 units in front of it, as scrollForIndex uses) is nearest the camera;
       // plain nearest would pick the page just passed, which sits beside the camera out of view
       let best = Infinity;
-      cards.forEach((c, i) => { const d = Math.abs(camera.position.z - c.position.z - 10); if (d < best) { best = d; h = i; } });
+      cards.forEach((c, i) => { const d = Math.abs(camera.position.z - c.position.z - 10); if (d < best && d < GAP / 2) { best = d; h = i; } });
     } else if (h < 0) {
       ray.setFromCamera(ndc, camera);
       const hit = ray.intersectObjects(pics)[0];
@@ -136,6 +142,7 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
     });
     if (hovered >= 0) {
       v.set(-2.1, 2.1, 0).applyMatrix4(cards[hovered].matrixWorld).project(camera);
+      label.style.opacity = v.z > 1 ? '0' : '1'; // behind the camera project() mirrors the point
       // clamped so the label stays on screen; a long title over a page near the edge would run off it
       const lx = Math.max(8, Math.min((v.x + 1) / 2 * innerWidth, innerWidth - labelW - 8));
       label.style.transform = `translate(${lx}px,${(1 - v.y) / 2 * innerHeight - 60}px) rotate(-3deg)`;

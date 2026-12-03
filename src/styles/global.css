@@ -136,7 +136,7 @@ html.has-3d main { padding: 0; }
 html.has-3d .trail {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-html.has-3d .intro { position: fixed; left: 50%; top: 50%; translate: -50% -46%; z-index: 4; pointer-events: none; padding: 0; }
+html.has-3d .intro { position: fixed; left: 50%; top: 50%; translate: -50% -46%; z-index: 4; pointer-events: none; padding: 0; width: max-content; max-width: 92vw; }
 html.has-3d .label {
   display: block; position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0;
   transition: opacity 0.2s; white-space: nowrap; line-height: 1;
@@ -149,9 +149,9 @@ html.has-3d .progress { display: block; position: fixed; right: 30px; top: 50%; 
 .progress i { position: absolute; left: 1px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--red); translate: 0 -50%; }
 html.has-3d .trail-end {
   position: fixed; left: 50%; bottom: 14vh; translate: -50% 0; z-index: 5; width: max-content; max-width: 92vw;
-  opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
 }
-html.has-3d .trail-end.show { opacity: 1; visibility: visible; }
+html.has-3d .trail-end.show { opacity: 1; pointer-events: auto; }
 .hint-touch { display: none; }
 @media (pointer: coarse) { .hint-fine { display: none; } .hint-touch { display: inline; } }
 @media (max-width: 760px) { html.has-3d .hint { font-size: 20px; right: 16px; } }

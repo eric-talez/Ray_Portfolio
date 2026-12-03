@@ -19,7 +19,7 @@ const { entry, newer, older } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 ---
-<Prose title={d.title} date={d.date}>
+<Prose title={d.title} date={d.date} description={d.summary}>
   {d.cover && <Art src={d.cover} alt="" width={1200} class="cover" />}
   <Content />
   <PrevNext newer={newer} older={older} />

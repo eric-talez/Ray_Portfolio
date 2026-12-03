@@ -3,6 +3,12 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parseVideo } from './lib/video';
 
+// image() lets any non-path string through (e.g. "javascript:..."), so reject other schemes before it sees the value
+const art = (image: () => z.ZodType) =>
+  z.string()
+    .refine(v => !/^[a-z][a-z0-9+.-]*:/i.test(v) || /^https?:/i.test(v), 'must be a local image path or an http(s) URL')
+    .pipe(z.union([image(), z.url({ protocol: /^https?$/ })]));
+
 const shared = {
   title: z.string().min(1),
   date: z.coerce.date(),
@@ -19,7 +25,7 @@ const videos = defineCollection({
         ...shared,
         video: z.string().refine(v => parseVideo(v) !== null, 'video must be a YouTube, Vimeo or Google Drive link, or an .mp4/.webm file'),
         kind: z.enum(['animation', 'recording']).default('animation'),
-        thumbnail: z.union([image(), z.url()]).optional(),
+        thumbnail: art(image).optional(),
       })
       .refine(d => d.thumbnail !== undefined || parseVideo(d.video)?.type === 'youtube', {
         message: 'thumbnail is required unless the video is on YouTube',
@@ -32,7 +38,7 @@ const drawings = defineCollection({
   schema: ({ image }) =>
     z.object({
       ...shared,
-      image: z.union([image(), z.url()]),
+      image: art(image),
       medium: z.string().optional(),
       alt: z.string().optional(),
     }),
@@ -40,7 +46,7 @@ const drawings = defineCollection({
 
 const writing = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/writing' }),
-  schema: ({ image }) => z.object({ ...shared, cover: z.union([image(), z.url()]).optional() }),
+  schema: ({ image }) => z.object({ ...shared, cover: art(image).optional() }),
 });
 
 export const collections = { videos, drawings, writing };

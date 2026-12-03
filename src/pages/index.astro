@@ -38,11 +38,10 @@ const items = await Promise.all(trail.map(async p => ({
     )}
 
     <p class="trail-end" id="trail-end">
-      that's the highlights — see everything:
-      <a href={withBase('/videos/')}>videos</a> · <a href={withBase('/drawings/')}>drawings</a> · <a href={withBase('/writing/')}>writing</a>
+      that's the highlights — see everything: <a href={withBase('/videos/')}>videos</a> · <a href={withBase('/drawings/')}>drawings</a> · <a href={withBase('/writing/')}>writing</a>
     </p>
 
-    <div class="label" id="label"><b></b><span></span></div>
+    <div class="label" id="label" aria-hidden="true"><b></b><span></span></div>
     <p class="hint">scroll ↓ to wander · <span class="hint-fine">hover a page · click to open</span><span class="hint-touch">tap a page to open</span></p>
     <div class="progress" aria-hidden="true">
       <svg viewBox="0 0 14 300" preserveAspectRatio="none"><path d="M7 2 C 4 60, 10 120, 7 180 S 5 260, 7 298" stroke="#2a2622" fill="none" stroke-width="1.5" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"></path></svg>

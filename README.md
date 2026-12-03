@@ -90,7 +90,7 @@ title: "Notes on Colour Scripts"
 date: 2026-08-18
 featured: false
 summary: "One line shown in lists and link previews."
-cover: ./colour-scripts.jpg
+# cover: ./colour-scripts.jpg   (optional; the image file must sit next to this post)
 ---
 
 Your post text. Use blank lines between paragraphs.
@@ -129,7 +129,7 @@ These are **not** accepted. The build fails on them:
 
 - `featured: true` puts a piece on the home trail. The trail shows featured pieces, newest first.
 - If nothing is featured, the trail shows the latest 8 pieces instead.
-- `draft: true` keeps a piece out of the built site. Use it for unfinished work.
+- `draft: true` keeps a piece out of the built site. Use it for unfinished work. The page is hidden, but an image file next to it is still copied into the build (under an unlinked hashed name), so don't rely on draft to keep an image private.
 
 ## Remove the placeholders
 
