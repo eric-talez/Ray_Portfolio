@@ -1,0 +1,40 @@
+---
+import '@fontsource/cabin-sketch/700.css';
+import '@fontsource/caveat/400.css';
+import '@fontsource/caveat/600.css';
+import '../styles/global.css';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description?: string;
+  bodyClass?: string;
+}
+const { title, description = "Ray's sketchbook: things I drew, moved and wrote.", bodyClass } = Astro.props;
+
+const nav = ['videos', 'drawings', 'writing', 'about'];
+const here = Astro.url.pathname;
+const isActive = (name: string) => here.startsWith(withBase(`/${name}/`));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body class={bodyClass}>
+    <header class="site-header">
+      <a class="logo" href={withBase('/')}>Ray</a>
+      <nav class="site-nav" aria-label="Main">
+        {nav.map((name) => (
+          <a href={withBase(`/${name}/`)} aria-current={isActive(name) ? 'page' : undefined}>{name}</a>
+        ))}
+      </nav>
+    </header>
+    <slot />
+    <footer class="site-footer">drawn, animated and written by Ray</footer>
+  </body>
+</html>

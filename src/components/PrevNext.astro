@@ -1,0 +1,8 @@
+---
+interface Props { newer: { href: string } | null; older: { href: string } | null }
+const { newer, older } = Astro.props;
+---
+<nav class="prev-next" aria-label="More in this section">
+  {newer ? <a href={newer.href}>← newer</a> : <span />}
+  {older ? <a href={older.href}>older →</a> : <span />}
+</nav>

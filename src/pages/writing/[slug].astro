@@ -1,0 +1,26 @@
+---
+import { render } from 'astro:content';
+import Prose from '../../layouts/Prose.astro';
+import Art from '../../components/Art.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { getPublished } from '../../lib/content';
+import { prevNext } from '../../lib/collections';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const items = await getPublished('writing');
+  return items.map(entry => {
+    const { newer, older } = prevNext(items, entry.id);
+    const link = (e: typeof entry | null) => e && { href: withBase(`/writing/${e.id}/`) };
+    return { params: { slug: entry.id }, props: { entry, newer: link(newer), older: link(older) } };
+  });
+}
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Prose title={d.title} date={d.date} description={d.summary}>
+  {d.cover && <Art src={d.cover} alt="" width={1200} class="cover" />}
+  <Content />
+  <PrevNext newer={newer} older={older} />
+</Prose>

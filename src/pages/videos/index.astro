@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import TapedThumb from '../../components/TapedThumb.astro';
+import { allPieces } from '../../lib/content';
+const pieces = (await allPieces()).filter(p => p.section === 'videos');
+---
+<Base title="Videos — Ray">
+  <main>
+    <h1 class="page-title">videos</h1>
+    {pieces.length === 0 ? <p class="empty">Nothing here yet.</p> : (
+      <div class="thumb-grid">
+        {pieces.map(p => <TapedThumb href={p.href} title={p.title} meta={p.meta} image={p.image} seed={p.id} play />)}
+      </div>
+    )}
+  </main>
+</Base>

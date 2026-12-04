@@ -1,0 +1,14 @@
+---
+import Art from './Art.astro';
+import { rotationFor } from '../lib/collections';
+interface Props { href: string; title: string; meta: string; image: ImageMetadata | string | null; seed: string; play?: boolean }
+const { href, title, meta, image, seed, play = false } = Astro.props;
+---
+<a class="thumb tape" href={href} style={`--rot:${rotationFor(seed)}deg`}>
+  <span class="thumb-frame">
+    {image ? <Art src={image} alt="" width={480} /> : <span class="thumb-blank">{title}</span>}
+    {play && <span class="thumb-play" aria-hidden="true">▶</span>}
+  </span>
+  <span class="thumb-title">{title}</span>
+  <span class="thumb-meta">{meta}</span>
+</a>

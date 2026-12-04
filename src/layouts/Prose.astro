@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+import { formatDate } from '../lib/collections';
+interface Props { title?: string; description?: string; date?: Date; frontmatter?: { title: string; date?: Date } }
+const { frontmatter } = Astro.props;
+const title = Astro.props.title ?? frontmatter?.title ?? '';
+const date = Astro.props.date ?? frontmatter?.date;
+---
+<Base title={`${title} — Ray`} description={Astro.props.description}>
+  <main>
+    <article class="paper-card prose">
+      <h1>{title}</h1>
+      {date && <p class="prose-date">{formatDate(date)}</p>}
+      <div class="prose-body"><slot /></div>
+    </article>
+  </main>
+</Base>

@@ -1,0 +1,30 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import PrevNext from '../../components/PrevNext.astro';
+import { getPublished } from '../../lib/content';
+import { prevNext, formatDate } from '../../lib/collections';
+import { withBase } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const items = await getPublished('videos');
+  return items.map(entry => {
+    const { newer, older } = prevNext(items, entry.id);
+    const link = (e: typeof entry | null) => e && { href: withBase(`/videos/${e.id}/`) };
+    return { params: { slug: entry.id }, props: { entry, newer: link(newer), older: link(older) } };
+  });
+}
+const { entry, newer, older } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={`${d.title} — Ray`} description={d.summary}>
+  <main class="piece">
+    <h1>{d.title}</h1>
+    <p class="piece-meta">{formatDate(d.date)} · {d.kind}</p>
+    <VideoPlayer video={d.video} title={d.title} />
+    <div class="notes"><Content /></div>
+    <PrevNext newer={newer} older={older} />
+  </main>
+</Base>
