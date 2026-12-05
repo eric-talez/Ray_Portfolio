@@ -52,3 +52,14 @@ export function wrapLines(text: string, maxWidth: number, measure: (s: string) =
   kept[maxLines - 1] += '…';
   return kept;
 }
+
+// A quick pen loop around a screen box (px): a bit more than one lap, drifting outward. Returns an SVG path.
+export function penLoop(x: number, y: number, w: number, h: number): string {
+  const cx = x + w / 2, cy = y + h / 2, rx = w / 2 + 12, ry = h / 2 + 12;
+  let d = '';
+  for (let i = 0; i <= 64; i++) {
+    const t = (i / 64) * Math.PI * 2 * 1.12 - 2.3, s = 1 + Math.sin(i * 0.6) * 0.025 + (i / 64) * 0.07;
+    d += `${i ? 'L' : 'M'}${(cx + Math.cos(t) * rx * s).toFixed(1)} ${(cy + Math.sin(t) * ry * s).toFixed(1)}`;
+  }
+  return d;
+}
