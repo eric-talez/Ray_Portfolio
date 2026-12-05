@@ -57,7 +57,7 @@ describe('trail layout', () => {
     expect(wrapLines('How I storyboard a 30-second loop', 120, m)).toEqual(['How I', 'storyboard a', '30-second…']));
   it('wrapLines keeps an over-long word on its own line', () =>
     expect(wrapLines('Supercalifragilistic', 50, m)).toEqual(['Supercalifragilistic']));
-  it('penLoop circles the box with one smooth path', () => {
+  it('penLoop draws a loop around the box', () => {
     const d = penLoop(100, 50, 200, 150);
     const pts = [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(p => [+p[1], +p[2]]);
     expect(d.startsWith('M')).toBe(true);

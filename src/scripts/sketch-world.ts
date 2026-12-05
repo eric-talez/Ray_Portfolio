@@ -117,8 +117,8 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
   // Back restores this page from the bfcache with the fade still applied
   addEventListener('pageshow', e => {
     if (!e.persisted) return;
+    document.body.getAnimations({ subtree: true }).forEach(a => a.cancel()); // the pen's draw too, or its finish would still navigate
     leaving = false; pen.innerHTML = '';
-    document.body.getAnimations().forEach(a => a.cancel());
   });
   canvas.addEventListener('click', e => {
     if (hovered < 0 || leaving) return;
@@ -138,6 +138,7 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
   boil(); // reduced motion still gets one jitter, so lines stay sketchy
   let lastBoil = 0;
   renderer.setAnimationLoop(t => {
+    if (leaving) return; // hold the last frame so the pen ring stays on the picked page
     if (!still && t - lastBoil > 110) { boil(); lastBoil = t; }
     const tz = cameraZ(prog, count);
     camera.position.z = still ? tz : camera.position.z + (tz - camera.position.z) * 0.08;
