@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pagePosition, cameraFov, cameraPan, cameraZ, scrollForIndex, scrollHeightVh, wrapLines } from '../src/scripts/sketch/layout';
+import { pagePosition, cameraFov, cameraPan, cameraZ, scrollForIndex, scrollHeightVh, wrapLines, penLoop } from '../src/scripts/sketch/layout';
 
 const m = (s: string) => s.length * 10;
 describe('trail layout', () => {
@@ -57,4 +57,16 @@ describe('trail layout', () => {
     expect(wrapLines('How I storyboard a 30-second loop', 120, m)).toEqual(['How I', 'storyboard a', '30-second…']));
   it('wrapLines keeps an over-long word on its own line', () =>
     expect(wrapLines('Supercalifragilistic', 50, m)).toEqual(['Supercalifragilistic']));
+  it('penLoop draws a loop around the box', () => {
+    const d = penLoop(100, 50, 200, 150);
+    const pts = [...d.matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(p => [+p[1], +p[2]]);
+    expect(d.startsWith('M')).toBe(true);
+    expect(pts).toHaveLength(65);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    // it reaches past every side of the box, so it reads as a loop around it
+    expect(Math.min(...xs)).toBeLessThan(100);
+    expect(Math.max(...xs)).toBeGreaterThan(300);
+    expect(Math.min(...ys)).toBeLessThan(50);
+    expect(Math.max(...ys)).toBeGreaterThan(200);
+  });
 });
