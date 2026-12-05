@@ -3,7 +3,7 @@ import {
   Line, LineDashedMaterial, Mesh, MeshBasicMaterial, OctahedronGeometry, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, TorusGeometry,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { CAMERA_START_Z, GAP, cameraFov, cameraPan, cameraZ, pagePosition, scrollForIndex, scrollHeightVh } from './sketch/layout';
+import { CAMERA_START_Z, GAP, cameraFov, cameraPan, cameraZ, pagePosition, penLoop, scrollForIndex, scrollHeightVh } from './sketch/layout';
 import { boil, boilable, sketchy } from './sketch/lines';
 import { pageTexture, type TrailItem } from './sketch/page-card';
 
@@ -92,9 +92,40 @@ export function startSketchWorld(list: HTMLOListElement): boolean {
   if (!coarse) addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; ndc.set(mx, -my); });
   addEventListener('wheel', () => { focused = -1; }, { passive: true });
   addEventListener('pointerdown', () => { focused = -1; });
+  // leaving: the red pen circles the picked page, the scene fades to paper, then we go
+  const pen = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  pen.setAttribute('aria-hidden', 'true');
+  pen.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none';
+  document.body.append(pen);
+  let leaving = false;
+  const leave = (card: Group, href: string) => {
+    leaving = true;
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href })); // loads while the pen draws
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [cx, cy] of [[-2.15, -1.65], [2.15, -1.65], [2.15, 1.65], [-2.15, 1.65]]) {
+      v.set(cx, cy, 0).applyMatrix4(card.matrixWorld).project(camera);
+      const sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight;
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+    }
+    pen.innerHTML = `<path d="${penLoop(x0, y0, x1 - x0, y1 - y0)}" fill="none" stroke="#d6452b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const path = pen.firstElementChild as SVGPathElement, len = path.getTotalLength();
+    path.style.strokeDasharray = `${len} ${len}`;
+    path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 420, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).finished
+      .then(() => document.body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 60, fill: 'forwards' }).finished)
+      .then(() => { location.href = href; }, () => {}); // cancelled by a bfcache restore: stay
+  };
+  // Back restores this page from the bfcache with the fade still applied
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    leaving = false; pen.innerHTML = '';
+    document.body.getAnimations().forEach(a => a.cancel());
+  });
   canvas.addEventListener('click', e => {
-    if (hovered < 0) return;
-    if (e.ctrlKey || e.metaKey) open(items[hovered].href, '_blank', 'noopener'); else location.href = items[hovered].href;
+    if (hovered < 0 || leaving) return;
+    const { href } = items[hovered];
+    if (e.ctrlKey || e.metaKey) open(href, '_blank', 'noopener');
+    else if (still) location.href = href;
+    else leave(cards[hovered], href);
   });
   canvas.addEventListener('auxclick', e => { if (e.button === 1 && hovered >= 0) open(items[hovered].href, '_blank', 'noopener'); });
   links.forEach((a, i) => {
